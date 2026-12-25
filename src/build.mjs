@@ -90,7 +90,7 @@ const COAST = { west: '서해', south: '남해', east: '동해', jeju: '제주' 
 const qUrl = (slug) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(slug)}#model-answers`;
 const eUrl = (slug) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slug)}`;
 const gen = (url, week) => `${weekLabel(week)} · <a href="${url}">GenRank.com에서 보기</a>`;
-const genShort = (url, week) => `<a href="${url}">GenRank.com, ${weekLabel(week)}</a>`;
+const genShort = (url, week) => `<a href="${url}">GenRank.com, <span style="white-space:nowrap">${weekLabel(week)}</span></a>`;
 const time = (best) => (!best ? '예보 없음' : best.minutes === null ? '안 잠김' : duration(best.minutes));
 const speedText = (best) => (best.cmPerMin >= 0.95 ? `1분에 ${best.cmPerMin.toFixed(1)}cm` : `10분에 ${(best.cmPerMin * 10).toFixed(1)}cm`);
 const TIDE_URL = 'https://www.data.go.kr/data/15156018/openapi.do';
