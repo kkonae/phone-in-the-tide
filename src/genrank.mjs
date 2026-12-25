@@ -56,15 +56,20 @@ const QUESTIONS = [
   'travel-attractions-best-general-4',
 ];
 
-async function saveWeek(week, find) {
+export async function collect(week, find, load = get) {
   const out = { week, questions: [], models: {}, answers: [] };
   for (const slug of QUESTIONS) {
     let d;
     try {
-      d = await get(`/questions/${slug}/results?language=ko&week=${week}`);
+      d = await load(`/questions/${slug}/results?language=ko&week=${week}`);
     } catch (e) {
       if (e.status !== 404) throw e; // 그 주에 재지 않은 질문만 건너뛴다
       console.log(`${week} ${slug}: 재지 않은 주`);
+      continue;
+    }
+    // 질문이 교체되면 다른 질문의 답이 온다. 이미 받는 질문일 수 있어 두 번 세지 않도록 건너뛴다.
+    if (d.question.slug !== slug) {
+      console.log(`${week} ${slug}: ${d.question.slug} 질문의 답이 와서 건너뜀`);
       continue;
     }
     out.questions.push({ slug, text: d.question.text });
@@ -72,10 +77,15 @@ async function saveWeek(week, find) {
     out.answers.push(...digest(d, find));
   }
   if (!out.answers.length) throw new Error(`${week}: 받은 답이 없습니다`);
+  return out;
+}
+
+async function saveWeek(week, find) {
+  const out = await collect(week, find);
   await mkdir(WEEKS, { recursive: true });
   await writeFile(new URL(`${week}.json`, WEEKS), JSON.stringify(out, null, 1) + '\n');
   const unknown = new Set(out.answers.flatMap((a) => a.seas.map((s) => s.name)).filter((n) => !find(n) && looksLikeSea(n)));
-  console.log(`${week}: 질문 ${out.questions.length}개, 답 ${out.answers.length}편. 표에 없는 이름 ${unknown.size}개`);
+  console.log(`${week}: 질문 ${out.questions.length}개, 답 ${out.answers.length}개. 표에 없는 이름 ${unknown.size}개`);
   if (unknown.size) console.log('  ' + [...unknown].join(', '));
 }
 

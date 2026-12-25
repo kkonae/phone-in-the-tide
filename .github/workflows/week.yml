@@ -32,7 +32,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm test
-      # 받기에 실패해도 가진 자료로 다시 만든다. 화면이 "○월 ○일 주 자료를 보여 줍니다"라고 알린다.
+      # 받기에 실패해도 가진 자료로 다시 만든다. 화면이 "○월 ○일 주 답을 보여 드려요"라고 알린다.
       - name: 새 측정 주 받기
         id: week
         if: github.event_name != 'push'
@@ -57,3 +57,7 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # 배포는 마쳤지만 새 주를 받지 못했으면 실행을 실패로 남겨 메일이 오게 한다.
+      - name: 받기 실패 알림
+        if: steps.week.outcome == 'failure'
+        run: exit 1
