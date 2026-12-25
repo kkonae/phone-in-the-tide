@@ -1,0 +1,17 @@
+{
+  "name": "phone-under-tide",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "week": "node src/genrank.mjs",
+    "tide": "node src/tide.mjs",
+    "build": "node src/build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

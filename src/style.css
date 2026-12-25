@@ -1,0 +1,103 @@
+/* 옛 조석표 책자: 종이색 바탕, 먹색 글자, 단색 물. 물이 곧 화면이므로 다른 꾸밈을 두지 않는다. */
+:root{--paper:#e4e3da;--ink:#1b1f1d;--mud:#94896f;--clear:#6fa08f;--rule:#8b8c82;--cm:37.8px;
+  --say:'Say','Gowun Batang','Nanum Myeongjo','Batang',serif;--num:'Num','Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+/* 손에 드는 폰의 CSS 1cm는 실제보다 작다. 대부분의 폰은 실제 1cm가 약 61px이다. 카드로 맞추면 이 값을 바꾼다. */
+@media (pointer:coarse){:root{--cm:61px}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.65 var(--num);font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px var(--paper)}
+h1,h2,h3,p,ul,ol,dl,dd,table,blockquote{margin:0;padding:0;font:inherit}
+ul,ol{list-style:none}
+button,.btn,input[type=date]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;min-height:44px;padding:.4em .85em;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button[aria-pressed=true],button.main,.btn.main{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+.sample{background:var(--ink);color:var(--paper);text-align:center;font-size:14px;padding:.45em 1em;position:sticky;top:0;z-index:20}
+.say{font-family:var(--say);font-weight:700}
+
+/* 물이 차는 화면 */
+.stage{position:relative;height:100svh;min-height:580px;display:flex;flex-direction:column;overflow:hidden;padding:0 0 0 34px;border-bottom:1px solid var(--ink)}
+.sample + .stage{height:calc(100svh - 36px)}
+.dry{padding:12px 14px 10px 10px;position:relative;z-index:6}
+.dry nav{font-size:14px;margin-bottom:6px;display:flex;gap:1em}
+.dry nav a{display:inline-flex;align-items:center;min-height:32px}
+h1{font-family:var(--say);font-weight:700;font-size:clamp(21px,5.9vw,38px);line-height:1.32;letter-spacing:-.02em;text-wrap:balance}
+.clock{margin-top:6px;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.acts button,.acts .btn{font-size:15px;padding:.3em .6em}
+.set{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.set button,.set input{padding:.3em .55em;font-size:15px;justify-content:center;min-width:44px}
+.set input{flex:1 1 130px;min-width:0;max-width:160px}
+.set .gap{margin-left:6px}
+.set .clock{flex:1;margin:0}
+.note{font-size:14px;margin-top:6px;line-height:1.5}
+.cols{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-top:1px solid var(--ink);min-height:0}
+/* 낮은 화면에서는 문장의 끝이 화면 아래로 들어간다. 전문은 바다 페이지 본문에 있다. */
+.col{position:relative;padding:10px 10px 0}
+.col + .col{border-left:1px solid var(--ink)}
+.col h2{font-size:17px;line-height:1.35}
+.col .big{font-size:clamp(23px,6.6vw,44px);line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.col .sub{font-size:14px;line-height:1.45}
+.col blockquote{font-family:var(--say);font-weight:700;font-size:clamp(18px,5vw,34px);line-height:1.42;margin-top:12px;letter-spacing:-.02em}
+.stage.one .col blockquote{font-size:clamp(23px,6.6vw,44px)}
+.col .from{margin-top:4px;line-height:1.45}
+/* 폰 석 대 높이 45cm까지 찬다. */
+.water{position:absolute;left:0;right:0;bottom:0;height:calc(46 * var(--cm));transform:translateY(calc((46 - min(var(--h,0),46)) * var(--cm)));pointer-events:none;z-index:3;background:var(--clear);mix-blend-mode:multiply;will-change:transform}
+/* 서해는 흐려서 잠기면 글자가 안 보이고, 동해와 제주는 맑아서 비친다. */
+.west .water{background:var(--mud);mix-blend-mode:normal}
+.level{position:absolute;right:6px;bottom:min(calc(var(--h,0) * var(--cm)),calc(100% - 1.5em));z-index:5;font-size:15px;line-height:1.3;pointer-events:none;font-variant-numeric:tabular-nums;background:var(--paper);padding:0 .3em}
+/* 오른쪽은 물 높이 숫자가 지나가는 자리라 비워 둔다. */
+.afloat{position:absolute;left:0;right:0;bottom:min(calc(var(--h,0) * var(--cm)),calc(100% - 11.5em));padding:0 10px 1.9em;z-index:4;font-family:var(--say);font-weight:700;font-size:17px;line-height:1.45;pointer-events:none}
+.afloat span{display:block;background:var(--paper);padding:.3em 3.4em .3em .5em}
+.ruler{position:absolute;left:0;bottom:0;top:0;width:34px;z-index:6;border-right:1px solid var(--ink);background:var(--paper);overflow:hidden;font-size:13px}
+.ruler li{position:absolute;right:0;bottom:calc(var(--n) * var(--cm));width:9px;border-bottom:1px solid var(--ink)}
+.ruler li::before{content:attr(data-n);white-space:nowrap;position:absolute;right:12px;bottom:-.75em}
+.mark{position:absolute;left:0;right:0;bottom:calc(var(--n) * var(--cm));border-bottom:1px dashed var(--ink);z-index:4;font-size:14px;pointer-events:none;padding-right:10px;text-align:right}
+
+/* 아래 본문 */
+main > section,footer,.page{max-width:760px;margin:0 auto;padding:34px 18px 6px}
+h2.t{font-family:var(--say);font-weight:700;font-size:23px;line-height:1.35;letter-spacing:-.02em;margin-bottom:8px;text-wrap:balance}
+section p + p{margin-top:.6em}
+.src{font-size:14px;line-height:1.55}
+.seas{border-top:1px solid var(--ink);margin-top:14px}
+.seas > li{display:grid;grid-template-columns:minmax(0,1fr) 46px;column-gap:12px;border-bottom:1px solid var(--ink);min-height:max(64px,calc(var(--half,0) * var(--cm) + 8px))}
+.seas .who{padding:4px 0 8px}
+.seas .top{display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:1.3}
+.seas .top a{display:inline-flex;align-items:center;min-height:44px;font-size:17px}
+.seas .top span{white-space:nowrap;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:.2em}
+.quote + .quote{margin-top:18px}
+.seas .bar{align-self:end;height:calc(var(--half,0) * var(--cm));background:var(--clear);min-height:1px}
+.seas .west .bar,.seas .bar.west{background:var(--mud)}
+.q{font-family:var(--say);font-weight:700;font-size:18px;line-height:1.55;margin:.2em 0}
+.tidesay{border-top:1px dashed var(--ink);border-bottom:1px dashed var(--ink);padding:.5em 0;margin:.7em 0}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}
+.tbl th,.tbl td{text-align:left;font-weight:500;vertical-align:middle;border-bottom:1px solid var(--rule);padding:5px 10px 5px 0;line-height:1.4}
+.tbl thead th{border-bottom:1px solid var(--ink);font-size:14px}
+.tbl .r{text-align:right}
+.noon{background:var(--ink);color:var(--paper);padding:0 .25em}
+.tbl button{padding:.2em .5em;font-size:14px}
+.rules{margin-top:12px}
+.rules li{padding:.5em 0;border-top:1px solid var(--rule)}
+.proof li{padding:12px 0;border-top:1px solid var(--rule)}
+.page nav a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.page h1{margin-bottom:12px}
+.page section{padding-left:0;padding-right:0}
+.links li{border-bottom:1px solid var(--rule)}
+.links a{display:flex;align-items:center;min-height:48px;padding:6px 0}
+.fact{font-size:19px;line-height:1.6}
+.fact b{font-family:var(--say);font-weight:700;font-size:1.5em;line-height:1.2}
+.card{width:calc(var(--cm) * 5.398);height:110px;border:1px solid var(--ink);border-bottom:0;margin:12px 0 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.4}
+/* 카드의 짧은 변(5.4cm)보다 좁은 폰에서는 대고 맞출 수 없다. */
+@media (max-width:350px){.cal{display:none}}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+#state{position:sticky;bottom:0;z-index:30;background:var(--ink);color:var(--paper);padding:.7em 18px;font-size:15px}
+footer{border-top:1px solid var(--ink);margin-top:44px;padding-bottom:44px;font-size:14px}
+footer p + p{margin-top:.6em}
+.js .nojs{display:none}
+html:not(.js) .onlyjs{display:none}
+@media (min-width:700px){.dry{padding-right:28px}.col{padding:18px 22px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
