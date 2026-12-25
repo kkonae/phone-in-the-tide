@@ -89,6 +89,36 @@ node src/tide.mjs                             # 2027-01-01부터 03-31까지 이
 | 실제 예보 없이 표본으로 만들었을 때 | 시험용 물때예요. 실제 예보가 아니에요. (모든 페이지 위) |
 | 저장이 막힌 브라우저 | 이 브라우저에는 저장이 안 돼요. |
 
+받는 데 오래 걸리거나 실패했을 때를 다루는 코드는 `src/page.js`의 `openSaved`입니다. 3초가 넘으면 느리다고 알리고, 15초가 넘거나 실패하면 까닭을 알린 뒤 이번 주 두 바다를 그대로 보여 줍니다.
+
+```js
+async function openSaved(id) {
+  const slow = setTimeout(() => say('저장한 바다 물때를 받고 있어요. 인터넷이 좀 느리네요.', true), 3000);
+  try {
+    const res = await fetch(`sea/${encodeURIComponent(id)}/data.json`, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(res.status);
+    // … 받은 물때로 화면을 바꾼다
+  } catch {
+    say((navigator.onLine ? '저장한 바다를 못 불러왔어요.' : '인터넷이 끊겨서 저장한 바다를 못 불러왔어요.') + ' 대신 이번 주 두 바다를 보여 드려요.', true);
+  } finally {
+    clearTimeout(slow);
+  }
+}
+```
+
+GenRank API에서 새 측정 주를 받지 못한 경우는 같은 파일의 "자료가 오래됐을 때" 부분이 알립니다. 측정 주가 끝나고 이틀이 지나도 새 주가 없으면 `새로 나온 답을 아직 못 받아서 ○월 ○일 주 답을 보여 드려요.`가 첫 화면 위에 나옵니다. 받는 쪽(`src/genrank.mjs`)은 429나 503이 오면 `Retry-After`만큼 기다렸다 한 번 다시 부르고, 끝내 못 받으면 가진 자료로 배포한 뒤 실행을 실패로 남깁니다.
+
+## 주소
+
+| 주소 | 내용 | 쪽수 |
+|---|---|---|
+| `/` | 첫 화면: 한 답에 같이 나온 두 바다, 이번 주 답에 나온 바다 목록 | 1 |
+| `/sea/{바다}/` | 바다마다 한 쪽. 예: `/sea/eurwangni/`, `/sea/dongmak/` | 195 |
+| `/q/{질문}/` | GenRank.com 질문마다 한 쪽. 예: `/q/beaches-families-ko/` | 8 |
+| `/found/` | 센 숫자와 근거가 된 답의 링크 | 1 |
+
+205쪽 모두 내용에 맞는 제목, 설명(meta description), 공유 그림(og:image)이 따로 있고 `sitemap.xml`에 실려 있습니다. 만드는 코드는 `src/build.mjs`의 `pages`입니다.
+
 ## 센 규칙
 
 GenRank.com에 있는 답 원문을 직접 만든 규칙으로 센 숫자입니다. GenRank.com의 공식 집계는 아닙니다. 규칙과 근거가 된 답 목록은 `/found/` 페이지에, 코드는 `src/lib.mjs`에 있습니다.

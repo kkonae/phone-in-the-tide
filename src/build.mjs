@@ -90,7 +90,8 @@ const COAST = { west: '서해', south: '남해', east: '동해', jeju: '제주' 
 const qUrl = (slug) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(slug)}#model-answers`;
 const eUrl = (slug) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slug)}`;
 const gen = (url, week) => `${weekLabel(week)} · <a href="${url}">GenRank.com에서 보기</a>`;
-const genShort = (url, week) => `<a href="${url}">GenRank.com, <span style="white-space:nowrap">${weekLabel(week)}</span></a>`;
+// 데이터 바로 옆에 "출처: GenRank.com"과 측정 주를 같이 적는다
+const genShort = (url, week) => `출처: <a href="${url}">GenRank.com, <span style="white-space:nowrap">${weekLabel(week)}</span></a>`;
 const time = (best) => (!best ? '예보 없음' : best.minutes === null ? '안 잠김' : duration(best.minutes));
 const speedText = (best) => (best.cmPerMin >= 0.95 ? `1분에 ${best.cmPerMin.toFixed(1)}cm` : `10분에 ${(best.cmPerMin * 10).toFixed(1)}cm`);
 const TIDE_URL = 'https://www.data.go.kr/data/15156018/openapi.do';
@@ -225,7 +226,7 @@ const count = (s) => {
     for (const n of answer.names) if (n.place.id === s.id) names.set(n.slug, { ...n, answers: (names.get(n.slug)?.answers ?? new Set()).add(answer) });
   const l = [...names.values()].sort((a, b) => b.answers.size - a.answers.size);
   const all = `AI 답 ${new Set(s.now.map((x) => x.answer)).size}개`;
-  return `<p class="src">${all} · ${l.length === 1 ? genShort(eUrl(l[0].slug), latest.week) : `GenRank.com, ${weekLabel(latest.week)}: ${l.map((n) => `<a href="${eUrl(n.slug)}">${esc(n.name)} ${n.answers.size}개</a>`).join(', ')}`}</p>`;
+  return `<p class="src">${all} · ${l.length === 1 ? genShort(eUrl(l[0].slug), latest.week) : `출처: GenRank.com, ${weekLabel(latest.week)}: ${l.map((n) => `<a href="${eUrl(n.slug)}">${esc(n.name)} ${n.answers.size}개</a>`).join(', ')}`}</p>`;
 };
 
 // 2027년 1월 주말 낮(10~16시)에 간조가 드는 날이 많은 서해 바다부터.
