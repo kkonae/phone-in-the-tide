@@ -68,7 +68,7 @@ h1{font-family:var(--say);font-weight:700;font-size:clamp(21px,5.9vw,38px);line-
 /* 낮은 칸에서는 이름과 출처를 가리므로 띄우지 않는다. 같은 문장이 본문에 있다. */
 @container (max-height:480px){.afloat{display:none}}
 .afloat{position:absolute;left:0;right:0;bottom:min(calc(var(--h,0) * var(--cm)),calc(var(--goal,15) * var(--cm) - 21em),calc(100% - 21em));padding:0 10px 1.9em;z-index:4;font-family:var(--say);font-weight:700;font-size:17px;line-height:1.45;pointer-events:none}
-.afloat span{display:block;background:var(--paper);padding:.3em .5em}
+.afloat span{display:block;background:var(--paper);border:1px solid var(--ink);padding:.3em .5em}
 .ruler{position:absolute;left:0;bottom:0;top:0;width:34px;z-index:6;border-right:1px solid var(--ink);background:var(--paper);overflow:hidden;font-size:13px}
 .ruler li{position:absolute;right:0;bottom:calc(var(--n) * var(--cm));width:9px;border-bottom:1px solid var(--ink)}
 .ruler li::before{content:attr(data-n);white-space:nowrap;position:absolute;right:12px;bottom:-.75em}
